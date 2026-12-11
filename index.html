@@ -22,7 +22,6 @@ h1{font:700 26px "Barlow Condensed",sans-serif;margin:0;letter-spacing:.02em}
 .sync{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.16)}
 .sync.on::before{content:"\25CF ";color:#6fe3a1}
 .sync.off::before{content:"\25CF ";color:#ffb4a8}
-.foot{max-width:1100px;margin:0 auto;padding:0 20px 28px}
 header small{display:block;opacity:.75;font-size:13px}
 .role{display:flex;align-items:center;gap:8px;font-size:14px}
 select,input,button{font:inherit;color:inherit}
@@ -71,7 +70,6 @@ dialog .form{border:0;padding:0;grid-template-columns:1fr}
 </header>
 <nav role="tablist" id="tabs"></nav>
 <main id="view"></main>
-<div class="foot"><button class="btn ghost" id="rst">Reset data demo</button></div>
 
 <dialog id="dlg"><form method="dialog" class="form" id="rf" onsubmit="return false">
   <h2 id="rt">Reservasi material</h2>
@@ -325,10 +323,6 @@ function vDo(){
   return '<tr><td><b>'+o.no+'</b></td><td>'+esc(o.item)+'</td><td class="num">'+o.qty+' '+esc(o.unit||"")+'</td><td><b>'+esc(o.proj)+'</b>'+(o.need?'<br><span class="sub" style="margin:0">'+esc(o.need)+'</span>':'')+'</td><td>'+esc(o.by)+'</td><td><span class="chip '+(o.st==="Diserahkan"?'ok':o.st==="Dibatalkan"?'bad':'warn')+'">'+o.st+'</span></td><td>'+(open?(isLogi()?'<button class="btn" data-do="'+o.no+'" data-act="issue">Tandai diserahkan</button> ':'')+'<button class="btn ghost" data-do="'+o.no+'" data-act="cancel">Batalkan</button>':'')+'</td></tr>'}).join("")||'<tr><td colspan="7" class="sub">Belum ada reservasi. Buka Stock Material untuk membuat yang pertama.</td></tr>';
  $("view").innerHTML=h+'</tbody></table></div><p class="sub" style="margin-top:12px">Ini prototipe: data tersimpan di browser Anda saja dan tidak dibagikan antar pengguna.</p>';
 }
-$("rst").onclick=function(){var b=this;
- if(b.dataset.arm){S=fresh();norm();save();pj="";render();b.textContent="Reset data demo";delete b.dataset.arm;toast("Data demo dikembalikan ke contoh awal");return}
- b.dataset.arm="1";b.textContent="Klik lagi untuk menghapus semua data";
- setTimeout(function(){delete b.dataset.arm;b.textContent="Reset data demo"},4000)};
 render();
 pull(true);
 setInterval(function(){pull(false)},5000);
