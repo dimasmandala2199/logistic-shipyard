@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Logistic Shipyard</title>
+<meta name="claude:search" content="Prototipe aplikasi Logistic Shipyard untuk galangan kapal. Purchasing membuat purchase order, semua pengguna melacak status pesanan, dan mereservasi material dari stok gudang untuk delivery order. Tampilan tabel dengan warna biru dan abu-abu sesuai logo layar kapal dengan ombak. Mirip sistem ERP procurement dan inventory sederhana.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef1f4;--surf:#fff;--ink:#14212e;--mute:#5d6b79;--line:#d3dae1;--navy:#0b2f9c;--navy-ink:#fff;--accent:#4566e1;--accent-ink:#fff;--pri:#1d3fb8;--ok:#1f7a4d;--warn:#b4541a;--bad:#b3261e;--chip:#e3e9ef;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1620;--surf:#16222f;--ink:#e6edf3;--mute:#9aa9b8;--line:#2b3a4a;--navy:#0d1f5c;--pri:#3a58d0;--chip:#223244;--ok:#4cc48a;--warn:#f08a4b;--bad:#ff7b72}}
+:root[data-theme="dark"]{--bg:#0e1620;--surf:#16222f;--ink:#e6edf3;--mute:#9aa9b8;--line:#2b3a4a;--navy:#0d1f5c;--pri:#3a58d0;--chip:#223244;--ok:#4cc48a;--warn:#f08a4b;--bad:#ff7b72}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+header{background:var(--navy);color:var(--navy-ink);border-bottom:4px solid var(--accent);padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font:700 26px "Barlow Condensed",sans-serif;margin:0;letter-spacing:.02em}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{background:#fff;border-radius:10px;padding:6px 7px;display:flex;flex:none}
+.logo img{display:block;width:72px;height:auto}
+header small{display:block;opacity:.75;font-size:13px}
+.role{display:flex;align-items:center;gap:8px;font-size:14px}
+select,input,button{font:inherit;color:inherit}
+select,input{background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;width:100%}
+header select{width:auto;color:var(--ink)}
+nav{display:flex;gap:4px;padding:12px 20px 0;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;color:var(--mute);font-weight:500;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+nav button:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding:20px;max-width:1100px;margin:0 auto}
+h2{font:700 22px "Barlow Condensed",sans-serif;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar input{max-width:280px}.bar select{max-width:200px}
+.wrap{overflow-x:auto;background:var(--surf);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;color:var(--mute);font-size:13px}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.btn{background:var(--navy);color:var(--navy-ink);border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500}
+.btn.pri{background:var(--pri);color:#fff}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--chip);font-size:13px;font-weight:500}
+.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}
+.steps{display:flex;gap:3px;min-width:150px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ok)}.steps i.cur{background:var(--accent)}
+.form{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;max-width:760px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+.form .full{grid-column:1/-1}
+.note{background:var(--surf);border:1px dashed var(--line);border-radius:8px;padding:14px;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);padding:20px;width:min(380px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .form{border:0;padding:0;grid-template-columns:1fr}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;border-left:4px solid var(--accent);display:none;z-index:5}
+.low{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo"><img src="data:image/png;base64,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" alt="Logo Logistic Shipyard"></span><div><h1>Logistic Shipyard</h1><small>Purchase order, tracking, dan reservasi material</small></div></div>
+  <div class="role"><label for="role">Masuk sebagai</label>
+    <select id="role"><option>Purchasing</option><option>PPIC</option><option>Manager PPIC</option><option>Finance</option><option>Logistik</option><option>Staf Proyek</option></select></div>
+</header>
+<nav role="tablist" id="tabs"></nav>
+<main id="view"></main>
+
+<dialog id="dlg"><form method="dialog" class="form" id="rf" onsubmit="return false">
+  <h2 id="rt">Reservasi material</h2>
+  <p class="sub" id="rinfo" style="margin:0"></p>
+  <label>Jumlah<input id="rq" type="number" min="1" value="1"></label>
+  <label>Kapal / proyek<select id="rp"></select></label>
+  <label>Kebutuhan pekerjaan<input id="rk" placeholder="mis. Fabrikasi blok bottom"></label>
+  <label>Nama pemohon<input id="rn" placeholder="Nama Anda"></label>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="rc" type="button">Batal</button><button class="btn pri" id="rs" type="button">Buat reservasi</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var STEPS=["Dipesan","Proses pembelian","Dikirim","Tiba di yard","Diterima"];
+var KEY="shipyard-logistik-v1";
+var seed={
+ projects:[{code:"Hull 215",name:"KM Sinar Borneo, tanker 6.500 DWT"},{code:"Hull 216",name:"Tugboat 2x1800 HP"},{code:"Hull 217",name:"Docking MV Kalimantan Jaya"}],
+ stock:[
+  {id:"M-1001",name:"Pelat baja AH36 12 mm",unit:"lembar",qty:48,res:10,min:20,loc:"Rak A1"},
+  {id:"M-1002",name:"Pipa seamless 4 inch SCH40",unit:"batang",qty:30,res:4,min:10,loc:"Rak B3"},
+  {id:"M-1003",name:"Kawat las E7018 3.2 mm",unit:"kg",qty:120,res:20,min:50,loc:"Gudang las"},
+  {id:"M-1004",name:"Cat epoxy primer abu-abu",unit:"kaleng",qty:14,res:6,min:12,loc:"Gudang cat"},
+  {id:"M-1005",name:"Baut M20 galvanis",unit:"pcs",qty:900,res:100,min:300,loc:"Rak C2"}],
+ reqs:[{no:"RQ-001",item:"Elektroda las E6013",qty:50,unit:"kg",proj:"Hull 216",need:"Pengelasan struktur rumah geladak",by:"PPIC",date:"2026-12-09",st:"Menunggu Manager"}],
+ po:[
+  {no:"PO-2026-0141",sup:"PT Baja Nusantara",item:"Pelat baja AH36 12 mm",qty:60,unit:"lembar",proj:"Hull 215",eta:"2026-12-18",od:"2026-12-03",price:8500000,st:2},
+  {no:"PO-2026-0142",sup:"CV Samudra Marine",item:"Cat epoxy primer abu-abu",qty:40,unit:"kaleng",proj:"Hull 215",eta:"2026-12-14",od:"2026-12-05",price:650000,st:1},
+  {no:"PO-2026-0143",sup:"PT Welding Jaya",item:"Kawat las E7018 3.2 mm",qty:200,unit:"kg",proj:"Hull 216",eta:"2026-12-22",od:"2026-12-08",price:38000,st:0}],
+ dos:[
+  {no:"DO-0031",itemId:"M-1001",item:"Pelat baja AH36 12 mm",qty:10,unit:"lembar",proj:"Hull 215",by:"Rudi",st:"Reservasi"}]
+};
+var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||JSON.parse(JSON.stringify(seed));
+S.projects=S.projects||JSON.parse(JSON.stringify(seed.projects));
+S.reqs=S.reqs||JSON.parse(JSON.stringify(seed.reqs));
+S.pchg=S.pchg||[];
+S.pcx=S.pcx||[];
+S.reqs.forEach(function(r){if(r.st==="Menunggu")r.st="Menunggu Manager"});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var tab="track",$=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function isBuyer(){return $("role").value==="Purchasing"}
+function canProj(){return $("role").value==="PPIC"}
+function isLogi(){return $("role").value==="Logistik"}
+function isMgr(){return $("role").value==="Manager PPIC"}
+function pendReq(){var r=$("role").value;return S.reqs.filter(function(x){return r==="Manager PPIC"?x.st==="Menunggu Manager":r==="Purchasing"?x.st==="Menunggu Purchasing":x.st.indexOf("Menunggu")===0}).length}
+function isFin(){return $("role").value==="Finance"}
+function canPrice(){return isBuyer()||isFin()}
+function cxPend(no){return S.pcx.some(function(x){return x.po===no&&x.st==="Menunggu Finance"})}
+function pendCx(){return S.pcx.filter(function(x){return x.st==="Menunggu Finance"}).length}
+function pendPO(){return S.po.filter(function(p){return p.st===0&&!p.canceled}).length}
+function pendPrj(){return S.pchg.filter(function(x){return x.st==="Menunggu"}).length}
+function canAdv(i){return i<4&&((isBuyer()&&i===1)||(isFin()&&i===0)||(isLogi()&&i>=2))}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none"},2600)}
+function fmt(d){try{return new Date(d).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}catch(e){return d}}
+
+function tabs(){
+ var t=[["track","Tracking PO"+(isFin()&&pendPO()?" ("+pendPO()+")":"")],["req","Usulan PO"+(pendReq()?" ("+pendReq()+")":"")],["stock","Stock Material"],["do","Reservasi / DO"],["cx","Pembatalan PO"+(isFin()&&pendCx()?" ("+pendCx()+")":"")],["proj","Per proyek / kapal"+(isMgr()&&pendPrj()?" ("+pendPrj()+")":"")]];
+ if(isBuyer())t.splice(1,0,["new","Buat PO"]);
+ if(!t.some(function(x){return x[0]===tab}))tab="track";
+ $("tabs").innerHTML=t.map(function(x){return '<button role="tab" aria-selected="'+(x[0]===tab)+'" data-t="'+x[0]+'">'+x[1]+'</button>'}).join("");
+}
+$("tabs").onclick=function(e){var b=e.target.closest("button");if(b){tab=b.dataset.t;if(tab==="proj")pj="";render()}};
+$("role").onchange=function(){pj="";render()};
+
+function render(){tabs();({track:vTrack,new:vNew,stock:vStock,do:vDo,proj:vProj,req:vReq,cx:vCx})[tab]()}
+
+var q="",f="";
+function vTrack(){
+ var list=S.po.filter(function(p){var s=(p.no+p.sup+p.item+p.proj).toLowerCase();return s.indexOf(q.toLowerCase())>-1&&(f===""||(f==="x"?p.canceled:String(p.st)===f&&!p.canceled))});
+ var h='<h2>Tracking purchase order</h2><p class="sub">Semua pengguna dapat memantau posisi barang yang sudah dipesan. PO baru menunggu ACC Finance sebelum masuk Proses pembelian.</p><div class="bar"><input id="q" placeholder="Cari nomor PO, supplier, material, proyek" value="'+esc(q)+'"><select id="f"><option value="">Semua status</option>'+STEPS.map(function(s,i){return '<option value="'+i+'"'+(String(i)===f?' selected':'')+'>'+s+'</option>'}).join("")+'<option value="x"'+(f==="x"?' selected':'')+'>Dibatalkan</option>'+'</select></div>';
+ h+='<div class="wrap"><table><thead><tr><th>No. PO</th><th>Material</th><th class="num">Jumlah</th><th>Proyek</th><th>Tgl order</th><th>ETA</th>'+(canPrice()?'<th class="num">Harga satuan</th><th class="num">Total</th>':'')+'<th>Progres</th>'+(isBuyer()||isLogi()||isFin()?'<th></th>':'')+'</tr></thead><tbody>';
+ h+=list.map(function(p){
+  var i=p.st,bar='<div class="steps" title="'+STEPS[i]+'">'+STEPS.map(function(_,k){return '<i class="'+(p.canceled?'':k<i||i===4?'on':k===i?'cur':'')+'"></i>'}).join("")+'</div>';
+  return '<tr><td><b>'+esc(p.no)+'</b><br><span class="sub" style="margin:0">'+esc(p.sup)+'</span></td><td>'+esc(p.item)+'</td><td class="num">'+p.qty+' '+esc(p.unit)+'</td><td>'+esc(p.proj)+'</td><td>'+(p.od?fmt(p.od):"-")+'</td><td>'+fmt(p.eta)+'</td>'+(canPrice()?'<td class="num">'+(p.price!=null?rp(p.price):"-")+'</td><td class="num">'+(p.price!=null?rp(p.price*p.qty):"-")+'</td>':'')+'<td>'+bar+'<span class="chip '+(p.canceled?'bad':i===4?'ok':'')+'" style="margin-top:4px">'+(p.canceled?"Dibatalkan":STEPS[i]+(i===0?" · menunggu ACC Finance":""))+(!p.canceled&&cxPend(p.no)?" · pembatalan diajukan":"")+'</span></td>'+(isBuyer()||isLogi()||isFin()?'<td>'+(canAdv(i)&&!p.canceled?'<button class="btn ghost" data-adv="'+esc(p.no)+'">'+(i===0?'ACC Finance: maju ke ':'Maju ke ')+STEPS[i+1]+'</button>':'')+'</td>':'')+'</tr>';
+ }).join("")||'<tr><td colspan="7" class="sub">Tidak ada PO yang cocok. Ubah kata kunci atau filter.</td></tr>';
+ $("view").innerHTML=h+'</tbody></table></div>';
+ $("q").oninput=function(){q=this.value;var p=this.selectionStart;vTrack();$("q").focus();$("q").setSelectionRange(p,p)};
+ $("f").onchange=function(){f=this.value;vTrack()};
+}
+$("view").addEventListener("click",function(e){
+ var a=e.target.closest("[data-adv]");
+ if(a){var p=S.po.find(function(x){return x.no===a.dataset.adv});p.st++;
+  if(p.st===4){var m=S.stock.find(function(s){return s.name===p.item});if(m)m.qty+=p.qty;else S.stock.push({id:"M-"+(1001+S.stock.length),name:p.item,unit:p.unit,qty:p.qty,res:0,min:0,loc:"Penerimaan"});toast(p.no+" diterima, stok bertambah "+p.qty+" "+p.unit)}
+  else toast(p.no+": "+STEPS[p.st]);
+  save();render();return}
+ var r=e.target.closest("[data-res]");if(r)openRes(r.dataset.res);
+ var j=e.target.closest("[data-pj]");if(j){pj=j.dataset.pj;vProj()}
+ var ac=e.target.closest("[data-acc]");
+ if(ac){var tr=ac.closest("tr"),sp=tr.querySelector(".sp").value.trim(),et=tr.querySelector(".et").value,pr=+tr.querySelector(".pr").value;
+  if(!sp||!et||!(pr>0)){toast("Isi supplier, harga satuan, dan perkiraan tiba dulu");return}
+  var rq=S.reqs.find(function(x){return x.no===ac.dataset.acc}),n="PO-2026-"+String(144+S.po.length-3).padStart(4,"0");
+  S.po.unshift({no:n,sup:sp,item:rq.item,qty:rq.qty,unit:rq.unit,proj:rq.proj,eta:et,od:today(),price:pr,st:0});
+  rq.st="Disetujui";rq.po=n;save();render();toast(rq.no+" disetujui menjadi "+n);return}
+ var cq=e.target.closest("[data-cxreq]");
+ if(cq){var why=$("cxr").value.trim();if(!why){toast("Isi alasan pembatalan");return}
+  S.pcx.unshift({no:"CX-"+String(S.pcx.length+1).padStart(3,"0"),po:$("cxp").value,reason:why,date:today(),st:"Menunggu Finance"});save();render();toast("Pembatalan diajukan ke Finance");return}
+ var ca=e.target.closest("[data-cxacc]");
+ if(ca){var cx1=S.pcx.find(function(x){return x.no===ca.dataset.cxacc}),pp=S.po.find(function(q){return q.no===cx1.po});pp.canceled=true;cx1.st="Disetujui";save();render();toast(pp.no+" dibatalkan");return}
+ var cj=e.target.closest("[data-cxrej]");
+ if(cj){var cx2=S.pcx.find(function(x){return x.no===cj.dataset.cxrej});cx2.st="Ditolak";save();render();toast(cx2.no+" ditolak");return}
+ var ma=e.target.closest("[data-macc]");
+ if(ma){var r3=S.reqs.find(function(x){return x.no===ma.dataset.macc});r3.st="Menunggu Purchasing";r3.mgr=today();save();render();toast(r3.no+" di-ACC Manager PPIC, diteruskan ke Purchasing");return}
+ var pq=e.target.closest("[data-pcreq]");
+ if(pq){var cc=$("cc").value.trim(),cn=$("cn").value.trim();
+  if(!cc||!cn){toast("Isi kode dan nama proyek");return}
+  if(cc===pj&&cn===pname(pj)){toast("Belum ada perubahan");return}
+  if(cc!==pj&&projCodes().indexOf(cc)>-1){toast("Kode proyek sudah dipakai");return}
+  S.pchg.unshift({no:"PC-"+String(S.pchg.length+1).padStart(3,"0"),old:pj,oldName:pname(pj),code:cc,name:cn,date:today(),st:"Menunggu"});save();vProj();toast("Pengajuan dikirim ke Manager PPIC");return}
+ var pa=e.target.closest("[data-pcacc]");
+ if(pa){var c=S.pchg.find(function(x){return x.no===pa.dataset.pcacc});
+  if(c.code!==c.old&&projCodes().indexOf(c.code)>-1){toast("Kode "+c.code+" sudah dipakai proyek lain");return}
+  var P=S.projects.find(function(x){return x.code===c.old});if(P){P.code=c.code;P.name=c.name}else S.projects.push({code:c.code,name:c.name});
+  [S.dos,S.po,S.reqs].forEach(function(a){a.forEach(function(x){if(x.proj===c.old)x.proj=c.code})});
+  if(pj===c.old)pj=c.code;c.st="Disetujui";save();render();toast(c.no+" disetujui, proyek diperbarui");return}
+ var pn=e.target.closest("[data-pcrej]");
+ if(pn){var c2=S.pchg.find(function(x){return x.no===pn.dataset.pcrej});c2.st="Ditolak";save();render();toast(c2.no+" ditolak");return}
+ var rj=e.target.closest("[data-rej]");
+ if(rj){var r2=S.reqs.find(function(x){return x.no===rj.dataset.rej});r2.st="Ditolak";save();render();toast(r2.no+" ditolak")}
+ var d=e.target.closest("[data-do]");
+ if(d){var o=S.dos.find(function(x){return x.no===d.dataset.do}),m=S.stock.find(function(s){return s.id===o.itemId});
+  if(d.dataset.act==="issue"){m.qty-=o.qty;m.res-=o.qty;o.st="Diserahkan";toast(o.no+" diserahkan")}
+  else{m.res-=o.qty;o.st="Dibatalkan";toast(o.no+" dibatalkan, stok dilepas")}
+  save();render()}
+});
+
+function vNew(){
+ $("view").innerHTML='<h2>Buat purchase order</h2><p class="sub">Khusus Purchasing. PO baru langsung muncul di Tracking PO untuk semua pengguna, lalu menunggu ACC Finance sebelum masuk Proses pembelian. Harga hanya terlihat oleh Purchasing dan Finance.</p><div class="form"><label>Supplier<input id="ps"></label><label>Material<input id="pi" list="ml"></label><datalist id="ml">'+S.stock.map(function(s){return '<option value="'+esc(s.name)+'">'}).join("")+'</datalist><label>Jumlah<input id="pq" type="number" min="1"></label><label>Satuan<input id="pu" placeholder="lembar, kg, pcs"></label><label>Harga per satuan (Rp)<input id="ph" type="number" min="0"></label><label>Kapal / proyek<select id="pp">'+projOpts()+'</select></label><label>Tanggal order (otomatis)<input value="'+fmt(today())+'" readonly></label><label>Perkiraan tiba<input id="pe" type="date"></label><div class="full"><button class="btn pri" id="pb">Simpan PO</button></div></div>';
+ $("pi").onchange=function(){var m=S.stock.find(function(s){return s.name===$("pi").value});if(m)$("pu").value=m.unit};
+ $("pb").onclick=function(){
+  var v=function(i){return $(i).value.trim()};
+  if(!v("ps")||!v("pi")||!(+v("pq")>0)||!v("pu")||!v("pp")||!v("pe")||!(+v("ph")>0)){toast("Lengkapi semua kolom, termasuk harga");return}
+  var n="PO-2026-"+String(144+S.po.length-3).padStart(4,"0");
+  S.po.unshift({no:n,sup:v("ps"),item:v("pi"),qty:+v("pq"),unit:v("pu"),proj:v("pp"),eta:v("pe"),od:today(),price:+v("ph"),st:0});
+  save();tab="track";render();toast(n+" dibuat")};
+}
+
+function vStock(){
+ var h='<h2>Stock Material</h2><p class="sub">Reservasi material yang siap dipakai. Jumlah tersedia sudah dikurangi reservasi lain.</p><div class="bar"><input id="sq" placeholder="Cari kode, nama material, atau lokasi rak" value="'+esc(sq2)+'"></div><div class="wrap"><table><thead><tr><th>Kode</th><th>Material</th><th>Lokasi</th><th class="num">Fisik</th><th class="num">Direservasi</th><th class="num">Tersedia</th><th></th></tr></thead><tbody>';
+ var sl=S.stock.filter(function(s){return (s.id+" "+s.name+" "+s.loc).toLowerCase().indexOf(sq2.toLowerCase())>-1});
+ if(!sl.length)h+='<tr><td colspan="7" class="sub">Material tidak ditemukan. Coba kata kunci lain.</td></tr>';
+ h+=sl.map(function(s){var av=s.qty-s.res;
+  return '<tr><td>'+s.id+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.loc)+'</td><td class="num">'+s.qty+'</td><td class="num">'+s.res+'</td><td class="num '+(av<s.min?'low':'')+'">'+av+' '+esc(s.unit)+(av<s.min?'<br><span class="chip bad">Di bawah minimum</span>':'')+'</td><td><button class="btn pri" data-res="'+s.id+'"'+(av<1?' disabled':'')+'>Reservasi</button></td></tr>'}).join("");
+ $("view").innerHTML=h+'</tbody></table></div>';
+}
+var sq2="";
+$("view").addEventListener("input",function(e){if(e.target.id==="sq"){sq2=e.target.value;var p=e.target.selectionStart;vStock();var i=$("sq");i.focus();i.setSelectionRange(p,p)}});
+var cur=null;
+function openRes(id){cur=S.stock.find(function(s){return s.id===id});
+ $("rinfo").textContent=cur.name+" · tersedia "+(cur.qty-cur.res)+" "+cur.unit;
+ $("rp").innerHTML=projOpts();$("rk").value="";$("rq").max=cur.qty-cur.res;$("rq").value=1;$("dlg").showModal()}
+$("rc").onclick=function(){$("dlg").close()};
+$("rs").onclick=function(){
+ var n=+$("rq").value,p=$("rp").value.trim(),by=$("rn").value.trim(),av=cur.qty-cur.res;
+ if(!(n>0)||n>av){toast("Jumlah harus 1 sampai "+av);return}
+ if(!p||!by){toast("Isi proyek dan nama pemohon");return}
+ var no="DO-"+String(32+S.dos.length-1).padStart(4,"0");
+ cur.res+=n;S.dos.unshift({no:no,itemId:cur.id,item:cur.name,qty:n,unit:cur.unit,proj:p,need:$("rk").value.trim(),by:by,st:"Reservasi"});
+ save();$("dlg").close();tab="do";render();toast(no+" dibuat")};
+
+function rp(n){return "Rp "+Number(n).toLocaleString("id-ID")}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function vReq(){
+ var h='<h2>Usulan PO</h2><p class="sub">PPIC mengusulkan pembelian untuk kebutuhan yang tidak ada di stok. Alur: PPIC mengusulkan, Manager PPIC meng-ACC, lalu Purchasing meng-ACC menjadi PO.</p>';
+ if(canProj())h+='<div class="form" style="margin-bottom:18px"><label>Material yang dibutuhkan<input id="qi" list="ml2"></label><datalist id="ml2">'+S.stock.map(function(s){return '<option value="'+esc(s.name)+'">'}).join("")+'</datalist><label>Jumlah<input id="qq" type="number" min="1"></label><label>Satuan<input id="qu" placeholder="lembar, kg, pcs"></label><label>Kapal / proyek<select id="qp">'+projOpts()+'</select></label><label class="full">Kebutuhan pekerjaan<input id="qk" placeholder="mis. Pengelasan struktur rumah geladak"></label><div class="full"><button class="btn pri" id="qb">Kirim usulan</button></div></div>';
+ h+='<div class="wrap"><table><thead><tr><th>No.</th><th>Material</th><th class="num">Jumlah</th><th>Kapal / kebutuhan</th><th>Tgl usulan</th><th>Status</th><th></th></tr></thead><tbody>'+(S.reqs.map(function(r){
+  var act=r.st==="Menunggu Manager"?(isMgr()?'<div style="display:flex;gap:6px"><button class="btn pri" data-macc="'+r.no+'">ACC Manager</button><button class="btn ghost" data-rej="'+r.no+'">Tolak</button></div>':'<span class="sub" style="margin:0">Menunggu ACC Manager PPIC</span>'):r.st==="Menunggu Purchasing"?(isBuyer()?'<div style="display:grid;gap:6px;min-width:190px"><input class="sp" placeholder="Supplier"><input class="pr" type="number" min="0" placeholder="Harga per satuan (Rp)"><input class="et" type="date" title="Perkiraan tiba"><div style="display:flex;gap:6px"><button class="btn pri" data-acc="'+r.no+'">ACC jadi PO</button><button class="btn ghost" data-rej="'+r.no+'">Tolak</button></div></div>':'<span class="sub" style="margin:0">Menunggu ACC Purchasing</span>'):(r.po?'<b>'+r.po+'</b>':'');
+  return '<tr><td><b>'+r.no+'</b></td><td>'+esc(r.item)+'</td><td class="num">'+r.qty+' '+esc(r.unit)+'</td><td><b>'+esc(r.proj)+'</b><br><span class="sub" style="margin:0">'+esc(r.need)+'</span></td><td>'+fmt(r.date)+'</td><td><span class="chip '+(r.st==="Disetujui"?'ok':r.st==="Ditolak"?'bad':'warn')+'">'+r.st+'</span></td><td>'+act+'</td></tr>'}).join("")||'<tr><td colspan="7" class="sub">Belum ada usulan PO.</td></tr>')+'</tbody></table></div>';
+ $("view").innerHTML=h;
+ if($("qb"))$("qb").onclick=function(){
+  var i=$("qi").value.trim(),n=+$("qq").value,u=$("qu").value.trim(),k=$("qk").value.trim();
+  if(!i||!(n>0)||!u||!k){toast("Lengkapi material, jumlah, satuan, dan kebutuhan");return}
+  var m=S.stock.find(function(s){return s.name===i});
+  if(m&&m.qty-m.res>=n){toast("Stok tersedia "+(m.qty-m.res)+" "+m.unit+". Gunakan Reservasi");return}
+  S.reqs.unshift({no:"RQ-"+String(S.reqs.length+1).padStart(3,"0"),item:i,qty:n,unit:u,proj:$("qp").value,need:k,by:"PPIC",date:today(),st:"Menunggu Manager"});
+  save();render();toast("Usulan terkirim ke Manager PPIC")}
+}
+var pj="";
+function vCx(){
+ var h='<h2>Pembatalan PO</h2><p class="sub">Purchasing mengajukan pembatalan PO yang belum tiba di yard. Pembatalan berlaku setelah di-ACC Finance.</p>';
+ if(isBuyer()){var el=S.po.filter(function(p){return p.st<3&&!p.canceled&&!cxPend(p.no)});
+  h+=el.length?'<div class="form" style="margin-bottom:18px"><label>PO yang dibatalkan<select id="cxp">'+el.map(function(p){return '<option value="'+esc(p.no)+'">'+esc(p.no)+' · '+esc(p.item)+' · '+esc(p.proj)+'</option>'}).join("")+'</select></label><label>Alasan pembatalan<input id="cxr" placeholder="mis. Spesifikasi berubah"></label><div class="full"><button class="btn pri" data-cxreq="1">Ajukan pembatalan</button></div></div>':'<p class="note" style="margin-bottom:18px">Tidak ada PO yang bisa diajukan pembatalan. PO yang sudah tiba di yard tidak dapat dibatalkan.</p>'}
+ h+='<div class="wrap"><table><thead><tr><th>No.</th><th>PO</th><th>Alasan</th>'+(canPrice()?'<th class="num">Nilai PO</th>':'')+'<th>Tgl pengajuan</th><th>Status</th><th></th></tr></thead><tbody>'+(S.pcx.map(function(x){var p=S.po.find(function(q){return q.no===x.po})||{};
+  return '<tr><td><b>'+x.no+'</b></td><td><b>'+esc(x.po)+'</b><br><span class="sub" style="margin:0">'+esc(p.item||"")+' · '+esc(p.proj||"")+'</span></td><td>'+esc(x.reason)+'</td>'+(canPrice()?'<td class="num">'+(p.price!=null?rp(p.price*p.qty):"-")+'</td>':'')+'<td>'+fmt(x.date)+'</td><td><span class="chip '+(x.st==="Disetujui"?'ok':x.st==="Ditolak"?'bad':'warn')+'">'+(x.st==="Menunggu Finance"?"Menunggu ACC Finance":x.st)+'</span></td><td>'+(x.st==="Menunggu Finance"&&isFin()?'<button class="btn pri" data-cxacc="'+x.no+'">ACC</button> <button class="btn ghost" data-cxrej="'+x.no+'">Tolak</button>':'')+'</td></tr>'}).join("")||'<tr><td colspan="6" class="sub">Belum ada pengajuan pembatalan.</td></tr>')+'</tbody></table></div>';
+ $("view").innerHTML=h;
+}
+function pchgForm(){
+ if(!canProj())return '';
+ if(S.pchg.some(function(x){return x.old===pj&&x.st==="Menunggu"}))return '<p class="sub">Perubahan proyek ini sedang menunggu ACC Manager PPIC.</p>';
+ return '<div class="form" style="margin-bottom:20px"><label>Kode proyek<input id="cc" value="'+esc(pj)+'"></label><label>Nama kapal / pekerjaan<input id="cn" value="'+esc(pname(pj))+'"></label><div class="full"><button class="btn pri" data-pcreq="1">Ajukan perubahan</button> <span class="sub" style="margin:0">Berlaku setelah di-ACC Manager PPIC.</span></div></div>'}
+function pchgList(){
+ if(!S.pchg.length)return '';
+ return '<h2 style="font-size:18px;margin-top:20px">Pengajuan perubahan proyek</h2><div class="wrap"><table><thead><tr><th>No.</th><th>Sebelumnya</th><th>Menjadi</th><th>Tgl</th><th>Status</th><th></th></tr></thead><tbody>'+S.pchg.map(function(c){return '<tr><td><b>'+c.no+'</b></td><td>'+esc(c.old)+'<br><span class="sub" style="margin:0">'+esc(c.oldName)+'</span></td><td>'+esc(c.code)+'<br><span class="sub" style="margin:0">'+esc(c.name)+'</span></td><td>'+fmt(c.date)+'</td><td><span class="chip '+(c.st==="Disetujui"?'ok':c.st==="Ditolak"?'bad':'warn')+'">'+(c.st==="Menunggu"?"Menunggu ACC Manager PPIC":c.st)+'</span></td><td>'+(c.st==="Menunggu"&&isMgr()?'<button class="btn pri" data-pcacc="'+c.no+'">ACC</button> <button class="btn ghost" data-pcrej="'+c.no+'">Tolak</button>':'')+'</td></tr>'}).join("")+'</tbody></table></div>'}
+function projCodes(){var c=S.projects.map(function(p){return p.code});S.dos.concat(S.po).forEach(function(x){if(c.indexOf(x.proj)<0)c.push(x.proj)});return c}
+function pname(c){var p=S.projects.find(function(x){return x.code===c});return p?p.name:""}
+function projOpts(){return projCodes().map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+(pname(c)?' · '+esc(pname(c)):'')+'</option>'}).join("")}
+function vProj(){
+ var h;
+ if(!pj){
+  h='<h2>Tracking per kapal / proyek</h2><p class="sub">Lihat material yang sudah direservasi dan PO yang masih berjalan untuk tiap kapal atau proyek. Perubahan nama atau kode proyek diajukan PPIC dan harus di-ACC Manager PPIC.</p><div class="wrap"><table><thead><tr><th>Kapal / proyek</th><th class="num">Reservasi aktif</th><th class="num">Sudah diserahkan</th><th class="num">PO belum diterima</th><th></th></tr></thead><tbody>'+projCodes().map(function(c){var d=S.dos.filter(function(x){return x.proj===c}),po=S.po.filter(function(x){return x.proj===c&&x.st<4&&!x.canceled});
+   return '<tr><td><b>'+esc(c)+'</b><br><span class="sub" style="margin:0">'+esc(pname(c))+'</span></td><td class="num">'+d.filter(function(x){return x.st==="Reservasi"}).length+'</td><td class="num">'+d.filter(function(x){return x.st==="Diserahkan"}).length+'</td><td class="num">'+po.length+'</td><td><button class="btn" data-pj="'+esc(c)+'">Lihat detail</button></td></tr>'}).join("")+'</tbody></table></div>';
+  h+=pchgList();if(!canProj())h+='<p class="sub" style="margin-top:12px">Hanya PPIC yang bisa menambah proyek baru.</p>';else h+='<div class="form" style="margin-top:16px"><label>Kode proyek<input id="nc" placeholder="mis. Hull 218"></label><label>Nama kapal / pekerjaan<input id="nn"></label><div class="full"><button class="btn pri" id="na">Tambah proyek</button></div></div>';
+  $("view").innerHTML=h;
+  if($("na"))$("na").onclick=function(){var c=$("nc").value.trim(),n=$("nn").value.trim();if(!c||!n){toast("Isi kode dan nama proyek");return}if(projCodes().indexOf(c)>-1){toast("Kode proyek sudah ada");return}S.projects.push({code:c,name:n});save();vProj();toast(c+" ditambahkan")};
+  return}
+ var d=S.dos.filter(function(x){return x.proj===pj}),po=S.po.filter(function(x){return x.proj===pj});
+ h='<button class="btn ghost" data-pj="">Kembali ke semua proyek</button><h2 style="margin-top:14px">'+esc(pj)+'</h2><p class="sub">'+esc(pname(pj))+'</p>'+pchgForm()+'<h2 style="font-size:18px">Reservasi material</h2><div class="wrap" style="margin-bottom:20px"><table><thead><tr><th>No. DO</th><th>Material</th><th class="num">Jumlah</th><th>Kebutuhan</th><th>Pemohon</th><th>Status</th></tr></thead><tbody>'+(d.map(function(o){return '<tr><td><b>'+o.no+'</b></td><td>'+esc(o.item)+'</td><td class="num">'+o.qty+' '+esc(o.unit||"")+'</td><td>'+esc(o.need||"-")+'</td><td>'+esc(o.by)+'</td><td><span class="chip '+(o.st==="Diserahkan"?'ok':o.st==="Dibatalkan"?'bad':'warn')+'">'+o.st+'</span></td></tr>'}).join("")||'<tr><td colspan="6" class="sub">Belum ada reservasi untuk proyek ini.</td></tr>')+'</tbody></table></div><h2 style="font-size:18px">PO untuk proyek ini</h2><div class="wrap"><table><thead><tr><th>No. PO</th><th>Material</th><th class="num">Jumlah</th><th>ETA</th><th>Status</th></tr></thead><tbody>'+(po.map(function(p){return '<tr><td><b>'+esc(p.no)+'</b><br><span class="sub" style="margin:0">'+esc(p.sup)+'</span></td><td>'+esc(p.item)+'</td><td class="num">'+p.qty+' '+esc(p.unit)+'</td><td>'+fmt(p.eta)+'</td><td><span class="chip '+(p.canceled?'bad':p.st===4?'ok':'')+'">'+(p.canceled?"Dibatalkan":STEPS[p.st])+'</span></td></tr>'}).join("")||'<tr><td colspan="5" class="sub">Belum ada PO untuk proyek ini.</td></tr>')+'</tbody></table></div>';
+ $("view").innerHTML=h;
+}
+function vDo(){
+ var h='<h2>Reservasi / DO</h2><p class="sub">Daftar reservasi material dari stok. Logistik menandai diserahkan saat barang diambil. Reservasi bisa dibatalkan untuk melepas stok.</p><div class="wrap"><table><thead><tr><th>No. DO</th><th>Material</th><th class="num">Jumlah</th><th>Kapal / kebutuhan</th><th>Pemohon</th><th>Status</th><th></th></tr></thead><tbody>';
+ h+=S.dos.map(function(o){var open=o.st==="Reservasi";
+  return '<tr><td><b>'+o.no+'</b></td><td>'+esc(o.item)+'</td><td class="num">'+o.qty+' '+esc(o.unit||"")+'</td><td><b>'+esc(o.proj)+'</b>'+(o.need?'<br><span class="sub" style="margin:0">'+esc(o.need)+'</span>':'')+'</td><td>'+esc(o.by)+'</td><td><span class="chip '+(o.st==="Diserahkan"?'ok':o.st==="Dibatalkan"?'bad':'warn')+'">'+o.st+'</span></td><td>'+(open?(isLogi()?'<button class="btn" data-do="'+o.no+'" data-act="issue">Tandai diserahkan</button> ':'')+'<button class="btn ghost" data-do="'+o.no+'" data-act="cancel">Batalkan</button>':'')+'</td></tr>'}).join("")||'<tr><td colspan="7" class="sub">Belum ada reservasi. Buka Stock Material untuk membuat yang pertama.</td></tr>';
+ $("view").innerHTML=h+'</tbody></table></div><p class="sub" style="margin-top:12px">Ini prototipe: data tersimpan di browser Anda saja dan tidak dibagikan antar pengguna.</p>';
+}
+render();
+</script>
+</body>
+</html>
